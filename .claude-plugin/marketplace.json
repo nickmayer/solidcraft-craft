@@ -1,0 +1,16 @@
+{
+  "name": "solidcraft-craft",
+  "owner": {
+    "name": "nickmayer",
+    "url": "https://github.com/nickmayer"
+  },
+  "description": "Parametric 3D CAD engineering craft skills for SolidCraft.",
+  "plugins": [
+    {
+      "name": "solidcraft-craft",
+      "source": "./",
+      "description": "Progressive-discovery parametric 3D CAD engineering craft skills for SolidCraft (9 granular skills + B-Rep reverse-engineering & visual diff scripts).",
+      "version": "0.1.0"
+    }
+  ]
+}

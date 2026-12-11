@@ -1,0 +1,12 @@
+{
+  "name": "solidcraft-craft",
+  "description": "Progressive-discovery parametric 3D CAD engineering craft skills for SolidCraft: geometric thinking, RMS build ordering, sketching, solid bodies, edge finishing, hybrid surfacing, assemblies/joints, reverse engineering (with bundled B-Rep & 4-view diff scripts), and DFM/hardware.",
+  "version": "0.1.0",
+  "author": {
+    "name": "nickmayer",
+    "url": "https://github.com/nickmayer"
+  },
+  "homepage": "https://github.com/nickmayer/solidcraft-craft",
+  "repository": "https://github.com/nickmayer/solidcraft-craft",
+  "license": "MIT"
+}
