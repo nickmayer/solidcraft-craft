@@ -1,10 +1,11 @@
 ---
 name: sc-parameters-and-configs
 description: >-
-  Use when designing parameter tables, mathematical expressions, opposite-hand
-  mirror parts, or multi-variant/multi-size configuration tables in SolidCraft.
-  Ensures clean input/derived separation, valid SolidCraft expressions, and
-  flex-tested variants.
+  Use whenever creating, editing, starring (`parameters.favorite`), or auditing
+  parameter tables, mathematical expressions, hardcoded values, opposite-hand
+  mirror parts, or multi-variant/multi-size configurations in any SolidCraft
+  `.sc` part or assembly. Ensures clean input/derived separation, valid
+  expressions, and multi-parameter flex verification.
 ---
 
 # SolidCraft Parameters & Configurations
@@ -21,7 +22,7 @@ A parameter table should read like an engineering specification sheet: changing 
 2. **Pure DERIVED:** Every computed value is an expression referencing inputs (e.g., `pocket_y0 = brg_y2 + brg_w/2 + web`, `step_y = y_front + r_step`). Never hard-code a number that follows from other parameters.
 3. **Shared expressions become named parameters:** If two sketches or features use the same formula, promote it to a derived parameter once.
 4. **Group like a spec sheet:** Create parameters in logical blocks—e.g. `envelope`, `interfaces`, `fasteners`, `edge_treatment`, `derived`—with descriptive `snake_case` names (`floor_t`, `bolt_pitch`, `r_edge`, not `a`, `b`, `x1`).
-5. **Mark driving inputs favorite:** Call `parameters.favorite` on top-level user-facing inputs so humans immediately see which knobs are meant to be turned.
+5. **Mark driving inputs favorite (and only verified ones):** Call `parameters.favorite` on every top-level user-changeable input so humans immediately see which knobs are meant to be turned—but **never star unused, decorative, or half-wired parameters** (such as unlinked pattern counts) until they actually drive geometry cleanly under a flex test.
 6. **Comment allowed ranges & flex limits:** SolidCraft does not enforce parameter bounds during edits. State the physically valid range and constraint in every parameter comment (e.g., `"whole number, 4 or more"`, `"must stay < L - front"`).
 7. **Design for future extension:** When a dimension may be extended later, split cleanly into base + modifier (e.g., `nominal_height` + `extra_height = 0 mm`) and round sourced stock lengths cleanly to vendor increments using `ceil`.
 8. **Delete unused parameters:** Before saving, prune dead/leftover parameters so the table stays clean.
@@ -63,9 +64,13 @@ When a linked part must switch between discrete sizes or variants driven by the 
 
 ## 4. Mandatory Flex Test
 
-Never trust a model that only builds at its default values:
-1. Walk 2–4 driving parameters (overall size, spacing, thickness, hole position) to both physically valid extremes **and back to default** in a `dry_run` batch (`coalesce_parameters: true`) or via `solidcraft-cli eval part.sc --param "NAME=VALUE mm"`.
-2. Confirm `errors: []`, zero sketches above `dof: 0`, fillets still track their edges, and positions (not just volume!) moved by the analytically expected amounts.
+Never trust a model or assembly that only builds at its default values:
+1. Flex **every category of user-facing/starred parameter** to both physically valid extremes **and back to default** in a `dry_run` batch (`coalesce_parameters: true`) or via `solidcraft-cli eval part.sc --param "NAME=VALUE mm"`:
+   - Overall envelope (`L / W / H`)
+   - Subsystem/chamber heights, margins, and hole spacings
+   - Wall, panel, sheet, and gasket thicknesses (frequently expose brittle chamfer/fillet picks and hardcoded fastener offsets)
+   - Pose/motion angles (doors, sliders, linkages)
+2. Confirm `inspect_design` reports `errors: []`, zero sketches exceed `dof: 0`, fillets/chamfers still track their edges, `joint.solve` has zero conflicts, `joint.inspect` reports `resolves: true` on every joint, and part positions (not just volume!) move by the analytically expected amounts.
 
 ---
 
@@ -78,3 +83,4 @@ Never trust a model that only builds at its default values:
 | "Let me use `if(size > 300, 10, 6)` in an expression" | SolidCraft has no `if`. Use `min`/`max`/`floor` or discrete `config.row` entries. |
 | "I'll use `config.rule` `drive_suppression` for variant swaps" | Use explicit `suppress:` columns on `config.row` rows. |
 | "It built cleanly at default values, so it's parametric" | Run a flex test across valid extremes and back to catch DOF flips and broken picks. |
+| "I'll star every input parameter in the table so the user can change them" | Only favorite parameters that are genuinely wired end-to-end and verified in a flex test; unwired favorites mislead users and hide broken rebuilds. |

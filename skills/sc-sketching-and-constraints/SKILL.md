@@ -1,10 +1,10 @@
 ---
 name: sc-sketching-and-constraints
 description: >-
-  Use when creating, constraining, projecting, or debugging 2D/3D sketches,
-  master/layout sketches, or splines in SolidCraft. Enforces DOF 0,
-  constraints-before-dimensions intent, origin/datum anchoring, and simple
-  single-purpose profiles.
+  Use whenever creating, editing, constraining, projecting, auditing, or
+  debugging 2D/3D sketches, hole layouts, hardcoded dimensions, master/layout
+  sketches, or splines in any SolidCraft `.sc` design. Enforces DOF 0,
+  constraints-before-dimensions, parameter-change resilience, and origin anchoring.
 ---
 
 # SolidCraft Sketching & Constraints
@@ -31,6 +31,8 @@ Every sketch is a mathematical contract for how a profile behaves when parameter
    Keep each sketch focused on a single feature and name both the sketch and its feature descriptively (`BaseOutlineSk` → `BaseBody`, `BeltChannelSk` → `BeltChannel`). Never cram an entire part into one mega-sketch.
 6. **Push Repetition to 3D:**
    Avoid heavy 2D sketch patterns and duplicated symmetric halves. Sketch one clean seed feature (or half-profile) and use `solid.pattern.*` or `solid.mirror` in 3D.
+7. **Design Every Sketch Position for Parameter Change (Shared Source of Truth):**
+   Before dimensioning any hole, slot, or feature location, ask which driving parameters will move it. Never hardcode intermediate positions or spacing jumps (e.g., `105 / 305 / 505 mm` along a resizing post or panel) that depend on an overall span or height; derive them from shared named parameters (`z_bot`, `z_top = span - margin`, `z_mid = (z_bot + z_top) / 2`) and reference those same derived parameters in both the sketch and any mating assembly joints.
 
 ---
 
@@ -72,3 +74,4 @@ Every sketch is a mathematical contract for how a profile behaves when parameter
 | "I'll pattern these 20 vent hexes inside the 2D sketch" | Sketch 1 seed cut, extrude it, and repeat with 3D `solid.pattern.rectangular` / `circular`. |
 | "I'll trace this organic curve with 25 spline fit points" | Use a minimal CV spline (4–6 control points), constrain handles/tangency, and verify smooth curvature. |
 | "I drew the polygon rotated 30° wrong; I'll rotate it later" | Redraw immediately with the right angle and lock one edge `horizontal` or `vertical` + `polygon` constraint. |
+| "I'll dimension these 3 hinge/post holes at `105`, `305`, and `505 mm`" | Derive `z_bot`, `z_mid`, `z_top` from the resizing span parameter and share those exact derived parameters between the sketch and assembly joints. |

@@ -1,10 +1,10 @@
 ---
 name: sc-surfacing-and-blends
 description: >-
-  Use when solid modeling tools fall short on compound organic curves, lofted
-  ducts/shrouds, sculpted enclosure faces, or failed multi-edge solid fillets
-  in SolidCraft. Teaches over-build-and-trim surfacing, G1/G2 continuity, and
-  clean solidification back to B-Rep solids.
+  Use whenever solid modeling tools fall short on compound organic curves,
+  lofted ducts/shrouds, sculpted enclosure faces, or failed multi-edge solid
+  fillets in any SolidCraft `.sc` design. Teaches over-build-and-trim surfacing,
+  G1/G2 continuity, and clean solidification back to B-Rep solids.
 ---
 
 # SolidCraft Hybrid Surfacing & Complex Blends

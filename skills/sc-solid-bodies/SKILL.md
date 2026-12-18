@@ -1,10 +1,11 @@
 ---
 name: sc-solid-bodies
 description: >-
-  Use when constructing solid 3D bodies and primary/secondary features in
-  SolidCraft (Extrude, Revolve, Loft, Sweep, Hole, Rib, Web, Shell, Combine,
-  Split, Mirror, Pattern). Teaches B-Rep feature selection, resilient extents,
-  boolean/shell ordering, and single-body hygiene.
+  Use whenever constructing, editing, or fixing solid 3D bodies and
+  primary/secondary features in any SolidCraft `.sc` model (Extrude, Revolve,
+  Loft, Sweep, Hole, Rib, Web, Shell, Combine, Split, Mirror, Pattern). Teaches
+  B-Rep feature selection, parameter-resilient extents, boolean/shell ordering,
+  and single-body hygiene.
 ---
 
 # SolidCraft Solid Bodies & Feature Construction

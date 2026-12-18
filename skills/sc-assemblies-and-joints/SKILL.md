@@ -1,10 +1,11 @@
 ---
 name: sc-assemblies-and-joints
 description: >-
-  Use when structuring multi-part SolidCraft assemblies, linking external parts,
-  placing joints/face relations, adding built-in fasteners, driving motion
-  links/cams/studies, or assigning collective assembly materials. Enforces
-  real-world physical joint placement (zero magic offsets or fixed angles).
+  Use whenever building, editing, fixing, or auditing multi-part SolidCraft
+  `.sc` assemblies, linking external parts, placing or repairing joints/face
+  relations, replacing frozen Rigid Groups, placing fasteners/hardware so they
+  follow parameter changes, driving motion links/cams/studies, or assigning
+  collective assembly materials.
 ---
 
 # SolidCraft Assemblies, Joints & Motion
@@ -41,8 +42,10 @@ Build every assembly the way a human physically puts the machine together. Reusa
 1. **Ban magic offsets, constant coordinates, and arbitrary fixed rotations:**
    - Never position parts with `occurrence.move` expressions (they can't be cleanly stripped once jointed—delete and re-insert instead).
    - Never anchor parts with hardcoded offset constants or arbitrary angle tweaks that break when overall sizes, structural profiles, or part parameters change.
+   - **Ban `joint.rigid_group` on parameter-driven or resizing geometry:** `Rigid Group` snapshots static frame-relative coordinates (`origin: [x, y, z]`) to one anchor occurrence. Whenever a frame lengthens, a panel resizes, or a sheet/gasket thickness changes, every rigid-grouped bolt, washer, T-nut, magnet, or bracket freezes in mid-air at its old coordinates. Reserve `Rigid Group` strictly for fixed-size, non-resizing sub-bundles whose internal distances can never change (and even then prefer real physical joints).
 2. **Attach parts to the parts they actually bolt to:**
    - Hold a mating retainer to its housing, cross-members to their corner brackets, and doors to their hinges—NOT every part independently to the world origin or main frame.
+   - Attach door/panel hardware (screws, washers, heat-sets, magnets) to the specific hinge, latch, or hole face that actually holds them—never rigid-grouped to the door panel or main frame.
 3. **Prefer real physical attachment geometry:**
    - **Coaxial fasteners / shafts / bores:** `circle` origins on pilot bores, bearing seats, shaft axes, outer chamfer circles, or layout-sketch holes.
    - **5-Face-Relation Pattern (0 DOF, zero offsets, parameter-resilient):**
@@ -53,6 +56,11 @@ Build every assembly the way a human physically puts the machine together. Reusa
      - Always pick points well inside stable faces that won't split or vanish, and verify `frame_a` / `frame_b` normals in `joint.list`.
 4. **Verify orientation & `flip: true` geometrically:**
    - Never blindly toggle `flip: true` to "fix" a sideways part—check normals and confirm inertia cross-terms (`Ixy`, `Ixz`, `Iyz`) or visual snapshots match the intended hand/facing.
+5. **Parameter-resilient fasteners & multi-layer stacks:**
+   - Before placing any part or fastener, ask: *"Which parameters can change (envelope, chamber height, panel/gasket thickness, pose) and how will this part move?"*
+   - Attach bolts, washers, heat-sets, and T-nuts via `circle` origins on the actual hole face (outer face for bolt/washer, inner face for T-nut/nut) or directly to the mating bracket/hinge/latch bore.
+   - Whenever a joint requires a thickness/stack offset (e.g., through a panel or gasket), **always write it as a parameter expression** (`"panel_t"`, `"2 * panel_t + gasket_t"`), never a raw numeric literal.
+   - Share derived locating parameters (e.g., `hinge_z_bot`, `hinge_z_mid`, `hinge_z_top`) between panel hole-layout sketches and assembly joints so resizing updates both in lockstep.
 
 ---
 
@@ -74,7 +82,7 @@ Build every assembly the way a human physically puts the machine together. Reusa
 Before saving an assembly milestone:
 1. `joint.solve {"dof_free_only": true}` → zero `conflicts`, zero unintended floating/unconstrained parts.
 2. **Position stability check:** Compare `occurrence.properties` bounding boxes & COM before and after adding/editing joints—parts must not jump or flip.
-3. **Config & parameter flex test:** Switch every supported size/variant configuration and test `component.set_link_parameters` in a dry run; confirm zero floating parts, zero broken face refs, and clean rebuilds.
+3. **Config & multi-category parameter flex test:** Switch every supported size/variant configuration and flex **every category of user-facing/starred parameter** in a dry run (overall envelope, subsystem/chamber heights, sheet/panel/gasket thicknesses, and pose/door angles, plus `component.set_link_parameters`); confirm `inspect_design` (`errors: []`), `joint.solve` (`conflicts: []`), `joint.inspect` (`resolves: true` on all joints), zero floating hardware, and clean visual snapshots.
 4. **Interference & motion audit:** Run `inspect.interference` / `motion.interference` across operating motion studies and check internal clearances with sectioned `solidcraft-cli snapshot --section ...`.
 5. **Timeline & tree hygiene:** Audit `document.inspect {"timeline": "summary"}` for zero `Untitled` entries and cleanly grouped features.
 
@@ -89,3 +97,5 @@ Before saving an assembly milestone:
 | "I'll model these 20 M5 bolts with `solid.cylinder` joins" | Use `parts.fastener`, place them under `fasteners`, and group their features with `timeline.group`. |
 | "I'll enable contact sets on these meshing pulleys/gears" | Use `joint.gear` / `joint.motion_link` with exact tooth/pitch ratios; contact sets jam and tank performance. |
 | "The default config looks great, let's commit" | Switch through every supported size/variant configuration to catch floating pins, missing parts, or broken links. |
+| "I'll put these panel bolts, washers, and magnets in a Rigid Group to the frame or door" | `Rigid Group` freezes static coordinates and detaches hardware whenever dimensions change; constrain each fastener to its hole `circle` or bracket bore with parametric offsets. |
+| "I'll type `3.175 mm` or `105 mm` as the joint offset — that matches the current panel/hinge" | Use the named parameter or shared derived expression (`"panel_t"`, `"hinge_z_bot"`) so the joint moves automatically on parameter edits. |

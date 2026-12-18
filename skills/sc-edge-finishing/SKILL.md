@@ -1,10 +1,10 @@
 ---
 name: sc-edge-finishing
 description: >-
-  Use when adding, ordering, troubleshooting, or polishing solid fillets and
-  chamfers in SolidCraft. Encodes SolidCraft fillet ordering rules, diagnosing
-  kernel error messages, controlling tangent chains, and applying the
-  chamfer-vs-fillet DFM matrix.
+  Use whenever adding, ordering, troubleshooting, or fixing solid fillets and
+  chamfers in any SolidCraft `.sc` model—including edge treatments that break
+  after parameter, wall-thickness, or gasket edits. Encodes fillet ordering,
+  kernel error diagnosis, tangent-chain control, and DFM selection.
 ---
 
 # SolidCraft Edge Finishing (Fillets & Chamfers)
@@ -50,6 +50,7 @@ When a SolidCraft fillet fails, **the fix is almost always ordering between fill
 - **Stop runaway chains cleanly:** Set `tangent_chain: false` and pick each intended segment explicitly by its exact midpoint `[x, y, z]`.
 - **Audit the tangent warning count:** When `tangent_chain: false` leaves smooth continuations sharp, SolidCraft logs a warning naming how many tangent edges stayed sharp. Verify that exact count matches the edges intentionally left sharp (never ignore it blindly).
 - **Re-check picks after reordering:** An earlier fillet can shift edge midpoints; always compute midpoints against the geometry state at that timeline position (picks must be plain numbers, and once resolved they track their edge across parameter edits).
+- **Flex-test picks against wall/panel/gasket thicknesses:** Chamfers and fillets adjacent to variable-thickness panels, walls, or gaskets often fail when thickness changes (especially when referencing brittle face-pair indices), and a failed edge treatment can cascade into broken downstream assembly joints. Always flex thickness/gasket parameters in `dry_run` right after adding chamfers/fillets, and never anchor downstream joints onto chamfered/filleted faces when an unchamfered datum face exists.
 - **Diagnostic workflow (no brute-force scripts):**
   1. `edit.checkpoint {name: "pre_fillet"}`
   2. `timeline.roll_to` just before the failing fillet.
@@ -79,3 +80,4 @@ When a SolidCraft fillet fails, **the fix is almost always ordering between fill
 | "I'll put a 2 mm fillet on the bottom face of this 3D-printed part" | Use a **45° chamfer** (`0.4–1.0 mm`) on build-plate/downward edges; downward fillets droop and catch elephant's foot. |
 | "I'll pick all 8 edges of this rounded rectangular rim" | With `tangent_chain: true`, 1 midpoint pick rounds the whole closed tangent loop. |
 | "I'll ignore the `3 edges still sharp` warning" | Confirm each of those 3 edges is *meant* to stay sharp; otherwise include them or adjust order. |
+| "The chamfer rebuilt cleanly at the default panel/gasket thickness, done" | Flex wall, panel, and gasket thicknesses in `dry_run` to confirm edge picks survive and don't cascade into broken downstream joints. |

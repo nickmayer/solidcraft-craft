@@ -4,7 +4,7 @@
 
 | Joint Type | Released DOF | Use For |
 | :--- | :--- | :--- |
-| **Rigid** | `0` | ~99% of bolted/press-fit/fixed connections (or use `joint.rigid_group` for pre-positioned multi-part clusters). |
+| **Rigid** | `0` | ~99% of bolted/press-fit/fixed connections (**avoid `joint.rigid_group` on parameter-driven/resizing geometry** — it freezes static coordinates and floats parts when parameters change; reserve only for fixed-geometry clusters whose internal distances never vary). |
 | **Revolute** | `1R` (about Z) | Hinges, pulleys, idlers, shafts, bearings, doors. |
 | **Slider** | `1T` (along Z) | Linear rails/carriages, tensioner slides, actuator rods. |
 | **Cylindrical** | `1R + 1T` (coaxial Z) | Leadscrew nuts, sliding pins, **closed-loop axial release valve**. |
@@ -24,6 +24,14 @@ Use `joint.create` with `{"occurrence": id, "face": [world_point]}` origins to l
    - `point_on_plane` → removes final translation (**0 DOF total**).
 
 *Tip:* Inspect `frame_a` and `frame_b` in `joint.list` immediately to verify the picked world point landed on the exact intended face and normal.
+
+## 2b. Parameter-Resilient Fastener & Panel Attachment
+
+When panels, extrusions, or sheet/gasket thicknesses are parametric, never freeze fasteners in a `Rigid Group`:
+1. **Through-panel bolts/washers:** `rigid` joint from fastener `circle` origin (under head / washer face) to the panel hole's **outer-face `circle`**, or to the bracket/hinge bore `circle` with a parametric offset expression (`"panel_t"`, `"panel_t + gasket_t"`).
+2. **Backing T-nuts / nuts:** `rigid` joint from nut `circle` origin to the panel hole's **inner-face `circle`** (or to the extrusion slot plane + hole axis), with parametric thickness offset if seated behind a layer.
+3. **Door/hinge/latch hardware:** Joint each leaf's screws, inserts, and magnets to its own hinge/latch occurrence (not to the door panel or frame), so opening the door or changing door height carries every fastener cleanly.
+4. **Post-flex audit:** After flexing height, width, and thickness parameters in `dry_run`, run `joint.solve` and `joint.inspect` to verify every joint has `resolves: true` and zero floating hardware.
 
 ## 3. Exact Kinematic Motion-Link Formulas
 

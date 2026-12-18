@@ -1,11 +1,11 @@
 ---
 name: sc-reverse-engineering
 description: >-
-  Use when reverse-engineering or parametrically rebuilding existing parts from
-  STEP/B-Rep files, STL/3MF meshes, physical caliper measurements, or reference
-  photos into clean SolidCraft models. Enforces exact B-Rep decomposition,
-  nominal design-intent recovery, and 4-view visual + flex verification using
-  bundled analysis scripts.
+  Use whenever reverse-engineering, auditing, or parametrically rebuilding
+  existing parts from STEP/B-Rep files, STL/3MF meshes, physical caliper
+  measurements, or reference photos into clean SolidCraft `.sc` models.
+  Enforces exact B-Rep decomposition, nominal design-intent recovery, and
+  4-view visual + flex verification using bundled analysis scripts.
 ---
 
 # SolidCraft Reverse Engineering & Parametric Rebuilds

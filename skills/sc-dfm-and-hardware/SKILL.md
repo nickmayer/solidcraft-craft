@@ -1,11 +1,10 @@
 ---
 name: sc-dfm-and-hardware
 description: >-
-  Use when designing greenfield functional parts for FDM 3D printing, CNC
-  machining, sheet metal, or bolted mechanical assemblies in SolidCraft.
+  Use whenever designing or editing functional SolidCraft `.sc` parts for FDM
+  3D printing, CNC machining, sheet metal, or bolted mechanical assemblies.
   Provides quantitative clearances, support-free sacrificial counterbore
-  bridges, heat-set insert specs, ISO 273 metric fastener charts, and Design
-  for Assembly (DFA) rules.
+  bridges, heat-set insert specs, ISO 273 metric fastener charts, and DFA rules.
 ---
 
 # SolidCraft DFM, Functional 3D Printing & Standard Hardware

@@ -1,11 +1,12 @@
 ---
 name: sc-cad-craft
 description: >-
-  Top-level parametric 3D CAD modeling guide for SolidCraft. Load FIRST before
-  building, reverse-engineering, editing, or assembling any SolidCraft model.
-  Teaches geometric thinking (never brute-forcing), the engineer's feature
-  build order, human-editable invariants, and routes progressively to granular
-  specialist skills.
+  MANDATORY first skill to load before ANY SolidCraft CAD task — creating,
+  editing, fixing, auditing, parameterizing, or assembling any `.sc` part or
+  assembly (via SolidCraft MCP tools like `call_command`/`batch`/`inspect_design`
+  or `solidcraft-cli`). Always pair with built-in `solidcraft-*` tool skills.
+  Teaches geometric thinking, parameter-change resilience, build ordering,
+  human-editable invariants, and routes to specialist `sc-*` skills.
 ---
 
 # SolidCraft CAD Craft (Top-Level Guide)
@@ -30,6 +31,7 @@ Before sending a single geometry-creating command, stop and reason through the p
 3. **Establish a functional 3-2-1 datum origin first.** Place `(0, 0, 0)` on the primary functional feature—a bearing/shaft axis, mating split plane, mounting face, or symmetry center—aligned with the part's main axes so downstream features land on clean expressions instead of offsets.
 4. **Edit in place; never brute-force regenerate.** The `.sc` file is the source of truth. Never run multi-minute trial-and-error script loops to "guess" geometry or fillets. Inspect the actual part, reason about the exact geometric cause, test hypotheses cleanly in `dry_run: true`, and edit in place using `parameters.change`, `timeline.roll_to`, `timeline.edit`, and `timeline.reorder`.
 5. **Work it out as numbers first, then verify.** Compute expected bounding box, volume, and center-of-mass shifts analytically before building. Treat `ok: true` as unverified until measured geometry and visual checks confirm it.
+6. **Think dynamically before every placement ("How does this move when parameters change?").** Before placing any sketch entity, feature, part, fastener, or joint, identify which driving parameters can change (envelope, subsystem/chamber heights, wall/panel/gasket thicknesses, motion poses) and anchor the geometry to real datums, derived expressions, or mating B-Rep faces/`circle` bores so it tracks every parameter edit automatically—never static coordinates or `Rigid Group` snapshots.
 
 ---
 
@@ -47,12 +49,13 @@ Follow this recommended macro-to-micro sequence on every part so parent-child de
 | **6** | **Holes, Patterns & Print Aids** | `solid.hole` / cylinders, counterbores, insert bores, 3D patterns/mirrors, 1-layer sacrificial bridges | Prefer 3D feature patterns/mirrors over 2D sketch patterns. Never model screw threads on printed parts. |
 | **7** | **Edge Treatment (Quarantined Last)** | Solid fillets and chamfers, grouped by function (`PocketRounds`, `ChannelRounds`, `OuterChamfer`) | Default to **after** every cut, join, hole, and pattern; order neighboring fillets thoughtfully. |
 | **8** | **Variants & Configs** | Opposite-hand mirrors (`HandMirror` + `HandRemoveOrig`) + discrete variant/size configuration rows | One `.sc` file for mirrored pairs; activate the default configuration row before saving. |
-| **9** | **Verification Gate** | `measure`, `inspect_design` (0 errors, 0 unexplained warnings), parameter flex test, visual/STEP diff | Every sketch at DOF 0; every driving parameter tested to physically valid limits. |
+| **9** | **Verification Gate** | `measure`, `inspect_design` (0 errors, 0 unexplained warnings), parameter flex test, visual/STEP diff | Every sketch at DOF 0; flex-test ALL categories of starred/user-facing parameters (envelope, subsystem heights, thicknesses/gaskets, poses) and verify 0 feature errors, 0 joint conflicts, and every joint resolves. |
 
 ---
 
 ## 3. Non-Negotiable Human-Editability Invariants
 
+- **Every placement must flex with parameters:** Zero hardcoded coordinates, offsets, or intermediate spacings in sketches or joints; zero `Rigid Group` snapshots on parts or fasteners attached to resizing/parameter-driven geometry.
 - **Single monolithic body per manufactured part** (multi-body only when intentionally modeling a multi-piece sub-part or a temporary boolean tool body that is consumed).
 - **Clean tree-view & browser organization:** Group components into logical subsystems matching physical construction so anyone browsing the tree can locate, inspect, hide, or isolate sub-assemblies effortlessly—without empty/unnecessary wrapper layers.
 - **Explicit, readable naming everywhere:** Name every sketch, feature, body, component, and joint after its engineering function. Zero `Untitled`, `Sketch1`, `Extrude4`, or `Body2`. Use lowercase `snake_case` for component names.
@@ -88,3 +91,4 @@ Load the matching granular skill(s) before working in that domain:
 | "I'll just stack boxes and cylinders with hardcoded coordinates" | Define functional parameters and origin datums first; use proper B-Rep features, mirrors, and 3D patterns. |
 | "The MCP call returned `ok: true`, so I'm done" | Check `measure`, `inspect_design` warnings, visual snapshot/diff, and a parameter flex test. |
 | "It's faster to regenerate the whole `.sc` from scratch" | Edit the existing `.sc` in place with `parameters.change`, `timeline.roll_to`, and `timeline.reorder`. |
+| "It lines up at the current size, so this hardcoded offset / Rigid Group is fine" | Ask which parameters can change; anchor via shared derived parameters, mating faces, or hole `circle` origins and verify with a flex test. |
